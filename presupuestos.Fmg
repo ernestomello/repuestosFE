@@ -388,5 +388,37 @@ DEFINE WINDOW TEMPLATE AT 122 , 726 WIDTH 597 HEIGHT 529 VIRTUAL WIDTH Nil VIRTU
         HORIZONTAL .T. 
     END RADIOGROUP
 
+    DEFINE TEXTBOX nro_linea
+        ROW    450
+        COL    370
+        WIDTH  70
+        HEIGHT 20
+        FONTNAME "Arial"
+        FONTSIZE 9
+        TOOLTIP ""
+        ONCHANGE Nil
+        ONGOTFOCUS Nil
+        ONLOSTFOCUS Nil
+        FONTBOLD .F.
+        FONTITALIC .F.
+        FONTUNDERLINE .F.
+        FONTSTRIKEOUT .F.
+        ONENTER Nil
+        HELPID Nil
+        TABSTOP .T.
+        VISIBLE .F.
+        READONLY .F.
+        RIGHTALIGN .F.
+        DISABLEDBACKCOLOR Nil
+        DISABLEDFONTCOLOR Nil
+        CASECONVERT NONE
+        BACKCOLOR Nil
+        FONTCOLOR Nil
+        INPUTMASK Nil
+        FORMAT Nil
+        NUMERIC .T. 
+        VALUE Nil
+    END TEXTBOX
+
 END WINDOW
 

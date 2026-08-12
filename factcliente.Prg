@@ -770,7 +770,7 @@ function facturasCliente(nCliente)
 local cQuery
 local oQuery
 
-cQuery := " select id_factura, fecha,importe, saldo "
+cQuery := " select id_factura, fecha,importe, saldo,serieCFE,numeroCFE "
 cQuery += " from cfe_comprobante_cab "
 cQuery += " where id_cliente = "+str(nCliente)+" "
 cQuery += " and saldo != 0 "

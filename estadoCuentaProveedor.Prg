@@ -123,6 +123,6 @@ if oDocumentos:lastRec() >	0
 	nSaldoActual := saldoEntreFechasProveedor(estadoCuentaProveedor.text_1.value,ctod("01/01/1980"),estadoCuentaProveedor.datePicker_2.value)
 	if nSaldoActual != 0
 		nSaldoAnterior := saldoEntreFechasProveedor(estadoCuentaProveedor.text_1.value,ctod("01/01/1980"),dFechaHasta)
-		imprimoEstadoCuenta(estadoCuentaProveedor.text_1.value,oDocumentos,nSaldoAnterior,dFechaHasta,nSaldoActual,estadoCuentaProveedor.datePicker_2.value,2)
+		imprimoEstadoCuenta(estadoCuentaProveedor.text_1.value,oDocumentos,nSaldoAnterior,dFechaHasta,nSaldoActual,estadoCuentaProveedor.datePicker_2.value,2, "Morales Repuestos")
 	endif
 endif

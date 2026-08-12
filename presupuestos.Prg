@@ -118,6 +118,7 @@ procedure rellenoGridPresupuesto()
 		wait WINDOW "Buscando Informacion Aguarde..."+str(i)+"/"+str(oDocumentos:lastrec()) NOWAIT
 		presupuestos.grid_1.additem(agrid[i])
 	next
+	
 	wait clear
 return
 
@@ -128,6 +129,7 @@ function rellenoGridContado()
 
 	oDocumentos := presupuestosCliente(0,presupuestos.datePicker_1.value,presupuestos.datePicker_2.value, 91 )
 	nSaldoAnterior := 0 
+	
 
 	vacioDatosPresupuestos()
 
@@ -150,12 +152,15 @@ function rellenoGridContado()
 	for i= nLargoArray to 1 step -1
 		presupuestos.grid_1.additem(agrid[i])
 	next
-return 
+	
+	
+return
 
-procedure facturodocumento(xFactura,nFormaPago,cFormaPagoOrigen)
+procedure facturodocumento(xFactura,nFormaPago,cFormaPagoOrigen )
 	local aImporte := {}
 	local aFactura := {}
 	local cConCabezal := 1
+	
 
 	for i = 1 to len(xFactura)
 		aadd(aFactura,presupuestos.grid_1.cell(xFactura[i],1))
@@ -190,6 +195,6 @@ procedure imprimeEstadoCuentaPresupuestosCliente()
 	if oDocumentos:lastRec() >	0 
 		nSaldoActual := saldoPresupuestoCliente(presupuestos.text_1.value,ctod("01/01/1980"),presupuestos.datePicker_2.value)
 		nSaldoAnterior := saldoPresupuestoCliente(presupuestos.text_1.value,ctod("01/01/1980"),dFechaHasta)
-		imprimoEstadoCuenta(presupuestos.text_1.value,oDocumentos,nSaldoAnterior,dFechaHasta,nSaldoActual,presupuestos.datePicker_2.value,2)
+		imprimoEstadoCuenta(presupuestos.text_1.value,oDocumentos,nSaldoAnterior,dFechaHasta,nSaldoActual,presupuestos.datePicker_2.value,2, "Morales Repuestos")
 	endif
 return

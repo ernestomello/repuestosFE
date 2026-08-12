@@ -107,7 +107,7 @@ local nInicioLinea := 0
 	@ xPos + 10, yPos      PRINT LINE TO xPos + 10 , (yPos + 190) PENWIDTH 0.5                               
 
 	@ xPos + 15 , yPos + 50 PRINT RECTANGLE TO (xPos + 24) , (yPos + 140) PENWIDTH 0.7 
-	@ xpos + 16 , ypos + 60 PRINT data cTituloPrincipal SIZE 18 bold 
+	@ xpos + 16 , ypos + 60 PRINT data "ESTADO CUENTA" SIZE 18 bold
 	@ xpos + 28 , ypos + 30 PRINT data " Cliente: "+alltrim(str(ncliente))+' - '+alltrim(nombreCliente(nCliente)) SIZE fuente
 	@ xpos + 33 , ypos + 30 PRINT data " Direcc.: "+alltrim(dirParticularCliente(nCliente))+" Tel :"+alltrim(telefonoCliente(nCliente)) SIZE fuente
 

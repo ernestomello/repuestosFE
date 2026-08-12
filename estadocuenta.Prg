@@ -162,7 +162,7 @@ procedure imprimeEstadoCuentaCliente(nCliente,dFechaDesde,dFechaHasta,nPrevio, n
 		oDocumentos := documentosCliente(nCliente,dFechaDesde,dFechaHasta )
 		//oDocumentoSaldo := documentosClienteSaldo(nCliente,dFechaDesde,dFechaHasta )
 		nSaldoAnterior := saldoEntreFechasCliente(nCliente,ctod("01/01/1980"),dFechaSaldoAnt)
-		imprimoEstadoCuenta(nCliente,oDocumentos,nSaldoAnterior,dFechaSaldoAnt,nSaldoActual,dFechaHasta,nPrevio,"ESTADO CUENTA")
+		imprimoEstadoCuenta(nCliente,oDocumentos,nSaldoAnterior,dFechaSaldoAnt,nSaldoActual,dFechaHasta,nPrevio,"Morales Repuestos")
 		// if len(oDocumentoSaldo) != 0
 		// 	imprimoEstadoCuenta(nCliente,oDocumentoSaldo,nSaldoAnterior,dFechaSaldoAnt,nSaldoActual,dFechaHasta,nPrevio,"DOCUMENTOS IMPAGOS")
 		// endIf

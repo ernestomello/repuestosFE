@@ -243,7 +243,7 @@ Function SeteoAmbiente()
 	Set Date French
 	//Set CODEPAGE TO unicode
 	set CODEPAGE to SPANISH 
-  HB_LANGSELECT('ES')	
+    HB_LANGSELECT('ES')	
 	SET LANGUAGE TO SPANISH
 	SET NAVIGATION EXTENDED
 	SET MULTIPLE OFF
@@ -253,7 +253,8 @@ Function SeteoAmbiente()
 	SET TOOLTIPBACKCOLOR { 255 , 255 , 255 }
 	SET TOOLTIPFORECOLOR { 0 , 0 , 0 }
 	chequeoRespaldo()
-	
+	REQUEST HB_CODEPAGE_ESWIN
+	hb_cdpSelect("ESWIN")
 	MySQL_Connect();
 
 Return

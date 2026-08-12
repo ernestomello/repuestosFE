@@ -16,11 +16,13 @@ do case
 		aLargos := {120,120,120,120,120 }
 		aTitulos := {'Nro Factura','Imp.Factura','Fecha','Imp.Aplicado','Saldo Factura'}
 	 	aControls :={{'TEXTBOX','NUMERIC','99999999'},{'TEXTBOX','NUMERIC','999,999.99'},{'TEXTBOX','CHARACTER'},{'TEXTBOX','NUMERIC','999,999.99'},{'TEXTBOX','NUMERIC','999,999.99'}}
+		
 endcase
 
 load window documentogen
 documentogen.text_6.value := nDocumento
 documentogen.text_4.value := cFuncion
+documentogen.edit_1.value := descripcionFacturaCliente(nDocumento)
 
 do case
 	case cFuncion == "IMPRIMIR"
@@ -31,6 +33,7 @@ do case
 		
 	case cFuncion == "MOSTRAR"
 		documentogen.button_1.visible := .f.
+		documentogen.edit_1.visible := .t.
 endcase
 
 do case
@@ -42,22 +45,22 @@ do case
 		documentogen.title := "Recibo"
 		cargarReciboCliente(nDocumento)
 	case cTipoDoc == 102 
-		documentogen.title := "eTicket Nota de Cr�dito"
+		documentogen.title := "eTicket Nota de Crédito"
 		cargarReciboCliente(nDocumento)
 	case cTipoDoc == 112
-		documentogen.title := "eFactura Nota de Cr�dito"
+		documentogen.title := "eFactura Nota de Crédito"
 		cargarReciboCliente(nDocumento)
 	case cTipoDoc == 103
-		documentogen.title := "eTicket Nota de D�bito"
+		documentogen.title := "eTicket Nota de Débito"
 		cargarReciboCliente(nDocumento)
 	case cTipoDoc == 113
-		documentogen.title := "eFactura Nota de D�bito"
+		documentogen.title := "eFactura Nota de Débito"
 		cargarReciboCliente(nDocumento)
 	case cTipoDoc == 101
 		documentogen.title := "eTicket"
 		cargarFacturaCreditoCliente(nDocumento)
 	case cTipoDoc == 81
-		documentogen.title := "Presupuesto Cr�dito"
+		documentogen.title := "Presupuesto Crédito"
 		cargarFacturaCreditoCliente(nDocumento)
 	case cTipoDoc == 91
 		documentogen.title := "Presupuesto Contado"
@@ -75,7 +78,7 @@ local nTotFactura := 0
 documentogen.text_1.value := clienteFactura(nDocumento)
 documentogen.text_2.value := alltrim(nombreCliente(documentogen.text_1.value))
 documentogen.datePicker_1.value := fechaFacturaCliente(nDocumento)
-documentogen.label_1.value := ""
+//documentogen.label_1.value := ""
 
 for i = 1 to oDetalleFactura:lastrec()
 	oRow := oDetalleFactura:getRow(i)
@@ -113,7 +116,7 @@ do case
 		info_("Imprimiendo Documento ...")
 		if !imprimoMovimiento(documentogen.text_6.value,1,'','','')
 			WAIT CLEAR
-			msgInfo("No se pudo imprimir el Documento, Reimprima Desde el Men�")
+			msgInfo("No se pudo imprimir el Documento, Reimprima Desde el Menú")
 			return .f.
 		endif
 		WAIT CLEAR

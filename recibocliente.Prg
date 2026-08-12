@@ -44,10 +44,10 @@ reciboCliente.text_1.readOnly := .f.
 
 procedure vacioCalculo()
 for i = 1 to reciboCliente.grid_1.itemcount           
-	reciboCliente.grid_1.cell(i,5) :=0.00
 	reciboCliente.grid_1.cell(i,6) :=0.00
 	reciboCliente.grid_1.cell(i,7) :=0.00
-	reciboCliente.grid_1.cell(i,8) :='NO'
+	reciboCliente.grid_1.cell(i,8) :=0.00
+	reciboCliente.grid_1.cell(i,9) :='NO'
 next
 
 reciboCliente.text_5.value := 0.00
@@ -63,7 +63,7 @@ reciboCliente.text_2.value := nombreCliente(nCliente)
 reciboCliente.text_8.value := 0
 
 for i = 1 to oFacturas:lastRec()
-	reciboCliente.grid_1.additem({oFacturas:getrow(i):fieldGet(1),dtoc(oFacturas:getrow(i):fieldGet(2)),oFacturas:getrow(i):fieldGet(3),oFacturas:getrow(i):fieldGet(4),0.00,0.00,0.00,'NO'})
+	reciboCliente.grid_1.additem({oFacturas:getrow(i):fieldGet(1),alltrim(oFacturas:getrow(i):fieldGet(5))+"-"+str(oFacturas:getrow(i):fieldGet(6)),dtoc(oFacturas:getrow(i):fieldGet(2)),oFacturas:getrow(i):fieldGet(3),oFacturas:getrow(i):fieldGet(4),0.00,0.00,0.00,'NO'})
 	reciboCliente.text_8.value := reciboCliente.text_8.value + oFacturas:getrow(i):fieldGet(4)
 next
 
@@ -76,7 +76,7 @@ local nTotImporte := 0
 
 
 if nCantidad > nLinea
-  	msginfo('Supera las '+str(nLinea)+' l�neas '+chr(13)+'Guarde el Documento')
+  	msginfo('Supera las '+str(nLinea)+' líneas '+chr(13)+'Guarde el Documento')
   	return
 endif
 
@@ -84,8 +84,8 @@ vacioCalculo()
 nCantidad := len(reciboCliente.grid_1.value)
 
 for i= 1 to nCantidad
-		reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := 'SI'
-		nTotImporte := nTotImporte+ reciboCliente.grid_1.item(reciboCliente.grid_1.value[i])[4]    
+		reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],9) := 'SI'
+		nTotImporte := nTotImporte+ reciboCliente.grid_1.item(reciboCliente.grid_1.value[i])[5]    
 		reciboCliente.text_9.value := i
 next
 
@@ -111,23 +111,23 @@ for i= 1 to nCantidad
   	exit
 	endif
 	
-	reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := 'SI'
-	if (nImporteEntrega >= reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],4)) .or. (i != nCantidad)
-		if nImporteEntrega < round(reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],4) * ((100-reciboCliente.text_4.value) /100),0)
-			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5) := nImporteEntrega
-			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := round(nImporteEntrega * reciboCliente.text_4.value /(100-reciboCliente.text_4.value),0)
+	reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],9) := 'SI'
+	if (nImporteEntrega >= reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)) .or. (i != nCantidad)
+		if nImporteEntrega < round(reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5) * ((100-reciboCliente.text_4.value) /100),0)
+			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := nImporteEntrega
+			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := round(nImporteEntrega * reciboCliente.text_4.value /(100-reciboCliente.text_4.value),0)
 		else
-		  reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5) := round(reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],4) * ((100-reciboCliente.text_4.value) /100),0)
-		  reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],4)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)
+		  reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := round(reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5) * ((100-reciboCliente.text_4.value) /100),0)
+		  reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)
     endIf
     
-    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],4)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)
+    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7)
     nImporteEntrega -= reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)
   else
   	if nImporteEntrega >= 0
-	  	reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5) := nImporteEntrega
-	    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := round(nImporteEntrega * (reciboCliente.text_4.value / (100 -reciboCliente.text_4.value )),0)
-	    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],4)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)
+	  	reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := nImporteEntrega
+	    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := round(nImporteEntrega * (reciboCliente.text_4.value / (100 -reciboCliente.text_4.value )),0)
+	    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7)
   	else
   		//exit
   	endIf
@@ -146,8 +146,8 @@ endif
 procedure sumoReciboClienteNota()
 
 for i = 1 to reciboCliente.grid_1.itemcount
-	reciboCliente.text_5.value := reciboCliente.text_5.value + reciboCliente.grid_1.cell(i,6)
-	reciboCliente.text_6.value := reciboCliente.text_6.value + reciboCliente.grid_1.cell(i,5)
+	reciboCliente.text_5.value := reciboCliente.text_5.value + reciboCliente.grid_1.cell(i,7)
+	reciboCliente.text_6.value := reciboCliente.text_6.value + reciboCliente.grid_1.cell(i,6)
 next
 
 procedure muestraFactura()
@@ -209,18 +209,18 @@ endIf
 //		endIf
 		//guarda los detalles del recibo, controlando que la l�nea sea != 0
 		for i = 1 to reciboCliente.grid_1.itemcount
-			if reciboCliente.grid_1.cell(i,8) = 'SI' .and. reciboCliente.grid_1.cell(i,5)!= 0
+			if reciboCliente.grid_1.cell(i,9) = 'SI' .and. reciboCliente.grid_1.cell(i,6)!= 0
 				nDocumento := reciboCliente.grid_1.cell(i,1)
 				nGlobal := refGlobal(nDocumento)
 				// if !guardoDetallereciboCliente(nNumeroR, reciboCliente.grid_1.cell(i,1),reciboCliente.grid_1.cell(i,5))
-				if !guardoRelacion( reciboCliente.grid_1.cell(i,1),nNumeroR,reciboCliente.grid_1.cell(i,5),nGlobal)
+				if !guardoRelacion( reciboCliente.grid_1.cell(i,1),nNumeroR,reciboCliente.grid_1.cell(i,6),nGlobal)
 					// guardoRelacion(nFactura, nNumero)
 					noTran()
 					WAIT CLEAR
 					msgInfo("No se pudieron Guardar el detalle del Recibo. Reintente!!!")
 					return .f.
 				endIf					
-				if !modificoSaldoFacturaCliente(reciboCliente.grid_1.cell(i,1),reciboCliente.grid_1.cell(i,5))
+				if !modificoSaldoFacturaCliente(reciboCliente.grid_1.cell(i,1),reciboCliente.grid_1.cell(i,6))
 					noTran()
 					WAIT CLEAR
 					msgInfo("No se pudo Modificar la Factura. Reintente!!!")
@@ -255,17 +255,17 @@ endIf
 //		endIf
 		//guarda los detalles de la Nota de Cr�dito, controlando que la l�nea sea != 0
 		for i = 1 to reciboCliente.grid_1.itemcount
-			if reciboCliente.grid_1.cell(i,8) = 'SI' .and. reciboCliente.grid_1.cell(i,6)!= 0
+			if reciboCliente.grid_1.cell(i,9) = 'SI' .and. reciboCliente.grid_1.cell(i,7)!= 0
 				// if !guardoDetalleNotaCredito(nNumeroN,reciboCliente.grid_1.cell(i,1),reciboCliente.grid_1.cell(i,6))
 				nDocumento := reciboCliente.grid_1.cell(i,1)
 				nGlobal := refGlobal(nDocumento)
-				if !guardoRelacion( reciboCliente.grid_1.cell(i,1),nNumeroN,reciboCliente.grid_1.cell(i,6),nGlobal)	
+				if !guardoRelacion( reciboCliente.grid_1.cell(i,1),nNumeroN,reciboCliente.grid_1.cell(i,7),nGlobal)	
 					noTran()
 					WAIT CLEAR
 					msgInfo("No se pudo Guardar el detalle de NC. Reintente!!!")
 					return .f.
 				endIf					
-				if !modificoSaldoFacturaCliente(reciboCliente.grid_1.cell(i,1),reciboCliente.grid_1.cell(i,6))
+				if !modificoSaldoFacturaCliente(reciboCliente.grid_1.cell(i,1),reciboCliente.grid_1.cell(i,7))
 					noTran()
 					WAIT CLEAR
 					msgInfo("No se pudo Modificar la Factura. Reintente!!!")
@@ -313,7 +313,7 @@ function verificaPorcentaje()
 if reciboCliente.text_4.value > cPorcentajeNC .and. reciboCliente.text_4.value != 99.99
 	for i = 1 to reciboCliente.grid_1.itemcount      
 		//msgInfo(reciboCliente.grid_1.cell(i,2))
-		if ctod(reciboCliente.grid_1.cell(i,2)) >= ctod("01/11/2018") .and. reciboCliente.grid_1.cell(i,8) = 'SI'
+		if ctod(reciboCliente.grid_1.cell(i,3)) >= ctod("01/11/2018") .and. reciboCliente.grid_1.cell(i,9) = 'SI'
 			msgInfo("El descuento es mayor al Autorizado")
 			reciboCliente.text_4.value := 0
 			reciboCliente.text_4.setfocus 
@@ -331,7 +331,7 @@ if reciboCliente.text_1.value = 0
 endif
 
 for i = 1 to reciboCliente.grid_1.itemcount           
-	if reciboCliente.grid_1.cell(i,8) == "SI"
+	if reciboCliente.grid_1.cell(i,9) == "SI"
 		return .t.
 	endIf
 next

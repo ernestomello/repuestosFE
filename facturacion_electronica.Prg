@@ -278,8 +278,8 @@ function linea3(pArchivo,oIdMov)
 local cLinea := "<nsAd:Emisor>"+chr(13)+chr(10)
 
 cLinea += "<nsAd:RUCEmisor>"+cRutEmisior+"</nsAd:RUCEmisor>"+chr(13)+chr(10)
-cLinea +="<nsAd:RznSoc>"+cEspeciales(cRazonEmisior)+"</nsAd:RznSoc>"+chr(13)+chr(10)
-cLinea +="<nsAd:NomComercial>"+cEspeciales(cNombreEmpresa)+"</nsAd:NomComercial>"+chr(13)+chr(10)
+cLinea +="<nsAd:RznSoc>"+hb_strToUTF8(cRazonEmisior)+"</nsAd:RznSoc>"+chr(13)+chr(10)
+cLinea +="<nsAd:NomComercial>"+hb_strToUTF8(cNombreEmpresa)+"</nsAd:NomComercial>"+chr(13)+chr(10)
 cLinea +="<nsAd:EmiSucursal>Sucursal principal</nsAd:EmiSucursal>"+chr(13)+chr(10)
 cLinea +="<nsAd:CdgDGISucur>"+cDGIEmisior+"</nsAd:CdgDGISucur>"+chr(13)+chr(10)
 cLinea +="<nsAd:DomFiscal>"+cDirEmisior+"</nsAd:DomFiscal>"+chr(13)+chr(10)
@@ -317,8 +317,8 @@ cLinea +="<nsAd:TipoDocRecep>"+cTipoDocR+"</nsAd:TipoDocRecep>"+chr(13)+chr(10)
 cLinea +="<nsAd:CodPaisRecep>"+cCodPaisR+"</nsAd:CodPaisRecep>"+chr(13)+chr(10)
 cLinea +="<nsAd:DocRecep>"+cDocR+"</nsAd:DocRecep>"+chr(13)+chr(10)
 // cLinea +="<nsAd:DocRecep>120130820017</nsAd:DocRecep>"+chr(13)
-cLinea +="<nsAd:RznSocRecep>"+cCliente+" - "+cEspeciales(cRazonR)+"</nsAd:RznSocRecep>"+chr(13)+chr(10)
-cLinea +="<nsAd:DirRecep>"+cEspeciales(cDirR)+"</nsAd:DirRecep>"+chr(13)+chr(10)
+cLinea +="<nsAd:RznSocRecep>"+cCliente+" - "+hb_strToUTF8(cRazonR)+"</nsAd:RznSocRecep>"+chr(13)+chr(10)
+cLinea +="<nsAd:DirRecep>"+hb_strToUTF8(cDirR)+"</nsAd:DirRecep>"+chr(13)+chr(10)
 cLinea +="<nsAd:CiudadRecep>"+cCiuR+"</nsAd:CiudadRecep>"+chr(13)+chr(10)
 cLinea +="<nsAd:DeptoRecep>"+cDepR+"</nsAd:DeptoRecep>"+chr(13)+chr(10)
 cLinea +="<nsAd:PaisRecep>"+cPaisR+"</nsAd:PaisRecep>"+chr(13)+chr(10)
@@ -422,7 +422,7 @@ else
 endif
 
 for j := 1 to oDetalle:lastRec()
-		cDescArt:= cEspeciales(alltrim(oDetalle:getRow(j):fieldGet(2))+"-"+alltrim(oDetalle:getRow(j):fieldGet(6)))
+		cDescArt:= hb_strToUTF8(alltrim(oDetalle:getRow(j):fieldGet(2))+"-"+alltrim(oDetalle:getRow(j):fieldGet(6)))
 		cCant := oDetalle:getRow(j):fieldGet(3)
 		cUnidad := "UN"
 		cIndica := cfeIndFacturacion(oDetalle:getRow(j):fieldGet(5))
@@ -494,20 +494,20 @@ return .t.
 
 
 function linea10(pArchivo,oIdMov,aSocio)
-local cAdenda := "Obs: "+cEspeciales(oIdMov:getRow(1):fieldGet(15))
+local cAdenda := "Obs: "+hb_strToUTF8(oIdMov:getRow(1):fieldGet(15))
 local nFormaPago := oIdMov:getRow(1):fieldGet(13)
 local nTipoDocumento := oIdMov:getRow(1):fieldGet(4)
 local cRazonR :=if( len(alltrim(aSocio)) != 0, hb_atokens(aSocio,"|")[3],"")
 local cLinea := ""
 local cAdendaSicfe := "<nsAdenda:AdendaSicfe>"+chr(13)+chr(10)+"<nsAdenda:IdCaja>"+cPuntoVenta+"</nsAdenda:IdCaja>"+chr(13)+chr(10)+"<nsAdenda:IdUsuario>N/A</nsAdenda:IdUsuario>"+chr(13)+chr(10)+"</nsAdenda:AdendaSicfe>"
 if nFormaPago = 2 
-	cAdenda += "&lt;br&gt;"+"Cliente Nro: "+str(oIdMov:getRow(1):fieldGet(7))+" - "+cEspeciales(cRazonR)
+	cAdenda += "&lt;br&gt;"+"Cliente Nro: "+str(oIdMov:getRow(1):fieldGet(7))+" - "+hb_strToUTF8(cRazonR)
 	if (nTipoDocumento = 111 .or. nTipoDocumento = 101)
-		cAdenda +="&lt;br&gt;"+cEspeciales(mensaje1Documento(nTipoDocumento))+"&lt;br&gt;"+cEspeciales(mensaje2Documento(nTipoDocumento))+"&lt;br&gt;"+cEspeciales(mensaje3Documento(nTipoDocumento))
+		cAdenda +="&lt;br&gt;"+hb_strToUTF8(mensaje1Documento(nTipoDocumento))+"&lt;br&gt;"+hb_strToUTF8(mensaje2Documento(nTipoDocumento))+"&lt;br&gt;"+hb_strToUTF8(mensaje3Documento(nTipoDocumento))
 	endIf
 else
 	if len(alltrim(aSocio)) != 0		
-		cAdenda += "&lt;br&gt;"+"Doc : "+cEspeciales(hb_atokens(aSocio,"|")[2])+"&lt;br&gt; Nombre: "+cEspeciales(hb_atokens(aSocio,"|")[3])+"&lt;br&gt; Direccion: "+cEspeciales(hb_atokens(aSocio,"|")[4])
+		cAdenda += "&lt;br&gt;"+"Doc : "+hb_strToUTF8(hb_atokens(aSocio,"|")[2])+"&lt;br&gt; Nombre: "+hb_strToUTF8(hb_atokens(aSocio,"|")[3])+"&lt;br&gt; Direccion: "+hb_strToUTF8(hb_atokens(aSocio,"|")[4])
 	endIf
 endif
 cAdenda += "&lt;br&gt;"+"Ref: "+str(oIdMov:getRow(1):fieldGet(1))+" - "+str(oIdMov:getRow(1):fieldGet(8))
