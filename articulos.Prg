@@ -721,7 +721,7 @@ function proximoIdArticulo()
 		return ""
 	endif
 
-	nValor := oQuery:GetRow(1):FieldGet(1)
+	nValor := Val(AllTrim(hb_ValToStr(oQuery:GetRow(1):FieldGet(1))))
 return "A" + PadL(AllTrim(Str(nValor)), 9, "0")
 
 function articuloConCodigoBarra(cCodBarra, cIdExcluir)
