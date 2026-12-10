@@ -5,6 +5,7 @@
 - [ ] 1.3 Confirmar que no existen ids que colisionen con el formato `A#########` (revisar `id_articulo LIKE 'A%'`).
 - [ ] 1.4 Ejecutar `migrations/002_verificacion.sql` y guardar resultados.
 - [ ] 1.5 Documentar el valor inicial de `secuencia.valor` para `articulo`.
+- [ ] 1.6 Ejecutar la consulta 9 de `002_verificacion.sql`; si devuelve filas, ejecutar `003_migrar_articulo_compra.sql` y revisar el merge manual del punto 3.
 
 ## 2. Helpers de modelo
 

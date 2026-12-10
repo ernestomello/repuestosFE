@@ -51,8 +51,9 @@ HAVING COUNT(*) > 1;
 SELECT COUNT(*) AS referencias_huerfanas
 FROM `cfe_comprobante_det` d
 LEFT JOIN `articulo` a ON a.`id_articulo` = d.`codigo_barra`
-WHERE a.`id_articulo` IS NULL;
--- Esperado: 0.
+WHERE a.`id_articulo` IS NULL
+  AND d.`codigo_barra` <> '0';
+-- Esperado: 0. Se excluyen las líneas genéricas con '0' que no referencian artículo.
 
 -- 7. Tamaño y formato de ids existentes ---------------------------------------
 SELECT MIN(CHAR_LENGTH(`id_articulo`)) AS largo_min,
@@ -66,3 +67,28 @@ FROM `articulo`
 WHERE `id_articulo` <> `codigo_barra`
 ORDER BY `id_articulo`
 LIMIT 30;
+
+-- 9. Filas de articulo_compra que parecen keyed por código, no por id ----------
+SELECT ac.`codigo_barra` AS clave_vieja,
+       a.`id_articulo` AS clave_nueva,
+       a.`codigo_barra` AS codigo_articulo
+FROM `articulo_compra` ac
+JOIN `articulo` a ON a.`codigo_barra` = ac.`codigo_barra`
+WHERE a.`id_articulo` <> a.`codigo_barra`
+LIMIT 50;
+-- Si devuelve filas, ejecutar 003_migrar_articulo_compra.sql antes de usar la app.
+
+-- 10. Filas huérfanas de articulo_compra --------------------------------------
+SELECT COUNT(*) AS compras_huerfanas
+FROM `articulo_compra` ac
+LEFT JOIN `articulo` a ON a.`id_articulo` = ac.`codigo_barra`
+LEFT JOIN `articulo` b ON b.`codigo_barra` = ac.`codigo_barra`
+WHERE a.`id_articulo` IS NULL
+  AND b.`id_articulo` IS NULL;
+-- Esperado: 0.
+
+-- 11. Códigos con espacios al inicio/fin --------------------------------------
+SELECT COUNT(*) AS codigos_con_espacios
+FROM `articulo`
+WHERE `codigo_barra` <> TRIM(`codigo_barra`);
+-- Esperado: 0. La app guarda con AllTrim.

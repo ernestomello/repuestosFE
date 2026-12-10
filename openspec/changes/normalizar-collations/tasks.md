@@ -1,8 +1,8 @@
 ## 0. Rama de trabajo
 
-- [ ] 0.1 Confirmar que `master` está limpio (`git status`).
-- [ ] 0.2 Crear la rama: `git switch -c fix/articulos-collations master`.
-- [ ] 0.3 Confirmar que `master` no se modifica y que la rama nueva es la activa.
+- [x] 0.1 Confirmar que `master` está limpio (`git status`).
+- [x] 0.2 Crear la rama: `git switch -c fix/articulos-collations master`.
+- [x] 0.3 Confirmar que `master` no se modifica y que la rama nueva es la activa.
 
 ## 1. Preparación
 

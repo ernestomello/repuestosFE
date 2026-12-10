@@ -306,7 +306,11 @@ multiplicaría el riesgo. Los ~1.094 artículos con id distinto del código qued
    - fila `articulo` en `secuencia`;
    - formato de ids existentes que empiezan con `A`;
    - sin duplicados de código de barras.
-4. Desplegar el binario recompilado.
+4. Si la consulta 9 de `002_verificacion.sql` devuelve filas, ejecutar
+   `migrations/003_migrar_articulo_compra.sql` y resolver el merge manual de las filas
+   que tengan ambas claves. Esto corrige compras legacy guardadas con el código en
+   `articulo_compra.codigo_barra`.
+5. Desplegar el binario recompilado.
 5. Smoke tests:
    - alta de artículo (id `A#########`, código manual);
    - edición de código a uno libre (UPDATE, id sin cambios, cantidad de filas igual);
