@@ -46,8 +46,12 @@ procedure rellenoDatosArticulo(cArticulo,cAtributo)
 	local cMoneda
 	local cLocacion
 
-	if oArticulos == NIL .or. oArticulos:LastRec() = 0
+	if oArticulos == NIL
 		MsgInfo("No se pudo cargar el articulo.")
+		return
+	endif
+	if oArticulos:LastRec() = 0
+		MsgInfo("No se encontro el articulo.")
 		return
 	endif
 
