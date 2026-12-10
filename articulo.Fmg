@@ -30,12 +30,12 @@ DEFINE WINDOW TEMPLATE AT 133 , 269 WIDTH 538 HEIGHT 584 VIRTUAL WIDTH Nil VIRTU
         TOOLTIP ""
         ONCHANGE nil
         ONGOTFOCUS Nil
-        ONLOSTFOCUS buscarArticulo()
+        ONLOSTFOCUS Nil
         FONTBOLD .F.
         FONTITALIC .F.
         FONTUNDERLINE .F.
         FONTSTRIKEOUT .F.
-        ONENTER nil
+        ONENTER buscarArticulo()
         HELPID Nil
         TABSTOP .T.
         VISIBLE .T.
@@ -968,7 +968,7 @@ DEFINE WINDOW TEMPLATE AT 133 , 269 WIDTH 538 HEIGHT 584 VIRTUAL WIDTH Nil VIRTU
         HELPID Nil
         TABSTOP .T.
         VISIBLE .F.
-        READONLY .F.
+        READONLY .T.
         RIGHTALIGN .F.
         DISABLEDBACKCOLOR Nil
         DISABLEDFONTCOLOR Nil

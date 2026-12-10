@@ -29,6 +29,12 @@ return
 procedure traerVentasPorCodigo(cArticulo)
 local oDocumentos := documentosPorArticulo(ventasPorCodigo.text_1.value)
 
+if oDocumentos == NIL
+	MsgInfo("No existe un articulo con el codigo de barras " + ;
+	        AllTrim(ventasPorCodigo.text_1.value))
+	return
+endif
+
 ventasPorCodigo.grid_1.deleteAllItems
 for i=1 to oDocumentos:lastrec()
 	ventasPorCodigo.grid_1.additem({dtoc(oDocumentos:getrow(i):fieldget(1)),;
