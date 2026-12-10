@@ -36,7 +36,7 @@ reciboCliente.text_1.value := 0
 reciboCliente.text_2.value := ''
 reciboCliente.grid_1.deleteAllItems
 reciboCliente.text_3.value := 0
-reciboCliente.text_4.value := 0
+reciboCliente.text_4.value := cPorcentajeNC
 reciboCliente.text_5.value := 0
 reciboCliente.text_6.value := 0
 reciboCliente.text_8.value := 0
@@ -107,8 +107,8 @@ nSaldoEntrega := nImporteEntrega
 
 for i= 1 to nCantidad
 	if nCantidad > nLinea
-		msginfo('Supera las '+str(nLinea)+' l�neas '+chr(13)+'Desmarque L�neas para Calcular')
-  	exit
+		msginfo('Supera las '+str(nLinea)+' líneas '+chr(13)+'Desmarque Líneas para Calcular')
+  		exit
 	endif
 	
 	reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],9) := 'SI'
@@ -119,27 +119,37 @@ for i= 1 to nCantidad
 		else
 		  reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := round(reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5) * ((100-reciboCliente.text_4.value) /100),0)
 		  reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)
-    endIf
+    	endIf
+	
     
-    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7)
-    nImporteEntrega -= reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)
-  else
-  	if nImporteEntrega >= 0
-	  	reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := nImporteEntrega
-	    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := round(nImporteEntrega * (reciboCliente.text_4.value / (100 -reciboCliente.text_4.value )),0)
-	    reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7)
+		reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7)
+		if reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) < 0
+			msginfo("El Saldo de la Factura es Negativo, necesita incluir otra factura")
+			vacioCalculo()
+		endIf		
+
+	nImporteEntrega -= reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)
   	else
-  		//exit
+		if nImporteEntrega >= 0
+			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6) := nImporteEntrega
+			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7) := round(nImporteEntrega * (reciboCliente.text_4.value / (100 -reciboCliente.text_4.value )),0)
+			reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) := reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],5)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],6)-reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],7)
+			if reciboCliente.grid_1.cell(reciboCliente.grid_1.value[i],8) < 0
+				msginfo("El Saldo de la Factura es Negativo, necesita incluir otra factura")
+				vacioCalculo()
+			endIf		
+		else
+			//exit
+		endIf
   	endIf
-  endIf
-  reciboCliente.text_9.value := i
+  	reciboCliente.text_9.value := i
 next
 sumoReciboClienteNota()
 
 if reciboCliente.text_7.value  != 0
 	if reciboCliente.text_7.value > reciboCliente.text_6.value
 		msginfo('El importe de Entrega es MAYOR que el recibo generado')
-		reciboCliente.text_7.value := reciboCliente.text_6.value
+		vacioCalculo()
 	endif  
 endif 
 
@@ -315,7 +325,7 @@ if reciboCliente.text_4.value > cPorcentajeNC .and. reciboCliente.text_4.value !
 		//msgInfo(reciboCliente.grid_1.cell(i,2))
 		if ctod(reciboCliente.grid_1.cell(i,3)) >= ctod("01/11/2018") .and. reciboCliente.grid_1.cell(i,9) = 'SI'
 			msgInfo("El descuento es mayor al Autorizado")
-			reciboCliente.text_4.value := 0
+			reciboCliente.text_4.value := cPorcentajeNC
 			reciboCliente.text_4.setfocus 
 		endIf
 	next
