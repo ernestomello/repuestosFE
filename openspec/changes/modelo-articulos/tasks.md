@@ -8,52 +8,52 @@
 
 ## 2. Helpers de modelo
 
-- [ ] 2.1 Implementar `proximoIdArticulo()` con `UPDATE ... LAST_INSERT_ID` + `SELECT LAST_INSERT_ID()`.
-- [ ] 2.2 Implementar `escapaSql()` para comillas simples y backslash.
-- [ ] 2.3 Implementar `articuloConCodigoBarra(cCodBarra, cIdExcluir)` que devuelve id/descripción o `NIL`.
-- [ ] 2.4 Ajustar `codigoArticulo()` para devolver `""` cuando no hay filas.
-- [ ] 2.5 Ajustar `existeArticulo()` y `existeCodigoBarras()` para usar `AllTrim()` y `escapaSql()`.
-- [ ] 2.6 Corregir la rama de error de `iniTran()`, `noTran()` y `finTran()` (variable `cQuery` inexistente).
+- [x] 2.1 Implementar `proximoIdArticulo()` con `UPDATE ... LAST_INSERT_ID` + `SELECT LAST_INSERT_ID()`.
+- [x] 2.2 Implementar `escapaSql()` para comillas simples y backslash.
+- [x] 2.3 Implementar `articuloConCodigoBarra(cCodBarra, cIdExcluir)` que devuelve id/descripción o `NIL`.
+- [x] 2.4 Ajustar `codigoArticulo()` para devolver `""` cuando no hay filas.
+- [x] 2.5 Ajustar `existeArticulo()` y `existeCodigoBarras()` para usar `AllTrim()` y `escapaSql()`.
+- [x] 2.6 Corregir la rama de error de `iniTran()`, `noTran()` y `finTran()` (variable `cQuery` inexistente).
 
 ## 3. Alta de artículos
 
-- [ ] 3.1 Cambiar `ingresoArticulo()` para recibir `cIdArticulo` y escribir ese id en la última columna.
-- [ ] 3.2 Eliminar la copia de `cCodBarra` en `id_articulo`.
-- [ ] 3.3 Generar el id con `proximoIdArticulo()` antes del INSERT; reintentar hasta 5 veces si `existeArticulo()` da verdadero.
-- [ ] 3.4 Validar el código de barras antes del INSERT con `articuloConCodigoBarra()`.
-- [ ] 3.5 Envolver secuencia + `ingresoArticulo` + `altaArticuloCompra` en `iniTran()`/`finTran()` con rollback.
-- [ ] 3.6 Mejorar el mensaje de error de duplicado: distinguir código de barras (UNIQUE) de id (PRIMARY).
-- [ ] 3.7 Llamar `altaArticuloCompra(cIdArticulo, ...)` con el id generado, no con el código de barras.
+- [x] 3.1 Cambiar `ingresoArticulo()` para recibir `cIdArticulo` y escribir ese id en la última columna.
+- [x] 3.2 Eliminar la copia de `cCodBarra` en `id_articulo`.
+- [x] 3.3 Generar el id con `proximoIdArticulo()` antes del INSERT; reintentar hasta 5 veces si `existeArticulo()` da verdadero.
+- [x] 3.4 Validar el código de barras antes del INSERT con `articuloConCodigoBarra()`.
+- [x] 3.5 Envolver secuencia + `ingresoArticulo` + `altaArticuloCompra` en `iniTran()`/`finTran()` con rollback.
+- [x] 3.6 Mejorar el mensaje de error de duplicado: distinguir código de barras (UNIQUE) de id (PRIMARY).
+- [x] 3.7 Llamar `altaArticuloCompra(cIdArticulo, ...)` con el id generado, no con el código de barras.
 
 ## 4. Edición de artículos
 
-- [ ] 4.1 `modificoArticulo()`: no tocar nunca `id_articulo`; sólo actualizar campos editables y `codigo_barra`.
-- [ ] 4.2 Validar el código de barras excluyendo el propio id (`articuloConCodigoBarra(codigo, text_13)`).
-- [ ] 4.3 Envolver `modificoArticulo` + `modificoArticuloCompra` en transacción.
-- [ ] 4.4 Asegurar que un fallo de validación no limpia ni modifica el formulario.
+- [x] 4.1 `modificoArticulo()`: no tocar nunca `id_articulo`; sólo actualizar campos editables y `codigo_barra`.
+- [x] 4.2 Validar el código de barras excluyendo el propio id (`articuloConCodigoBarra(codigo, text_13)`).
+- [x] 4.3 Envolver `modificoArticulo` + `modificoArticuloCompra` en transacción.
+- [x] 4.4 Asegurar que un fallo de validación no limpia ni modifica el formulario.
 
 ## 5. Flujo del formulario
 
-- [ ] 5.1 `articulo.Fmg`: quitar `ONLOSTFOCUS buscarArticulo()` de `Text_1`.
-- [ ] 5.2 `articulo.Fmg`: agregar `ONENTER buscarArticulo()` en `Text_1`.
-- [ ] 5.3 Reescribir `buscarArticulo()` para que no limpie campos ni cambie de modo; mostrar mensaje si no existe.
-- [ ] 5.4 `guardarArticulo()`: decidir alta/edición por `articulo.nuevo.value`, no por `text_13`.
-- [ ] 5.5 Si `nuevo == 'N'` y `text_13` está vacío: mensaje "Seleccione un artículo o presione Nuevo" y no guardar.
-- [ ] 5.6 `nuevoArticulo()`: limpiar, poner `nuevo='S'` y enfocar `Text_1`.
-- [ ] 5.7 `mantenimientoArticulo()`: inicializar `nuevo='N'` cuando se abre sin artículo.
-- [ ] 5.8 Ajustar `borraArticulo()`/`rellenoDatosArticulo()` para que el estado quede consistente.
-- [ ] 5.9 Cuidar la codificación al editar `articulo.Fmg` (contiene acentos en codificación ANSI/ESWIN; no guardar como UTF-8).
+- [x] 5.1 `articulo.Fmg`: quitar `ONLOSTFOCUS buscarArticulo()` de `Text_1`.
+- [x] 5.2 `articulo.Fmg`: agregar `ONENTER buscarArticulo()` en `Text_1`.
+- [x] 5.3 Reescribir `buscarArticulo()` para que no limpie campos ni cambie de modo; mostrar mensaje si no existe.
+- [x] 5.4 `guardarArticulo()`: decidir alta/edición por `articulo.nuevo.value`, no por `text_13`.
+- [x] 5.5 Si `nuevo == 'N'` y `text_13` está vacío: mensaje "Seleccione un artículo o presione Nuevo" y no guardar.
+- [x] 5.6 `nuevoArticulo()`: limpiar, poner `nuevo='S'` y enfocar `Text_1`.
+- [x] 5.7 `mantenimientoArticulo()`: inicializar `nuevo='N'` cuando se abre sin artículo.
+- [x] 5.8 Ajustar `borraArticulo()`/`rellenoDatosArticulo()` para que el estado quede consistente.
+- [x] 5.9 Cuidar la codificación al editar `articulo.Fmg` (contiene acentos en codificación ANSI/ESWIN; no guardar como UTF-8).
 
 ## 6. Consistencia de consultas
 
-- [ ] 6.1 `documentosPorArticulo()`: resolver código de barras a id con `codigoArticulo()`; aceptar también un id directo.
-- [ ] 6.2 `ventasPorCodigo.Prg`: manejar el caso "artículo inexistente" sin error.
-- [ ] 6.3 Revisar que `factcliente` siga guardando el id en `cfe_comprobante_det.codigo_barra` (sin cambios de esquema).
-- [ ] 6.4 Verificar que los joins de `facturacion_electronica.Prg` por `a.id_articulo = d.codigo_barra` sigan funcionando con ids `A#########`.
+- [x] 6.1 `documentosPorArticulo()`: resolver código de barras a id con `codigoArticulo()`; aceptar también un id directo.
+- [x] 6.2 `ventasPorCodigo.Prg`: manejar el caso "artículo inexistente" sin error.
+- [x] 6.3 Revisar que `factcliente` siga guardando el id en `cfe_comprobante_det.codigo_barra` (sin cambios de esquema).
+- [x] 6.4 Verificar que los joins de `facturacion_electronica.Prg` por `a.id_articulo = d.codigo_barra` sigan funcionando con ids `A#########`.
 
 ## 7. Verificación y pruebas
 
-- [ ] 7.1 Ejecutar `openspec validate modelo-articulos --strict`.
+- [x] 7.1 Ejecutar `openspec validate modelo-articulos --strict`.
 - [ ] 7.2 Alta de artículo de prueba: id `A#########`, código manual, `articulo_compra` creado.
 - [ ] 7.3 Editar el código de barras a uno libre: UPDATE, id sin cambios, filas totales sin cambios.
 - [ ] 7.4 Editar el código a uno tomado: mensaje con id y descripción del artículo en conflicto; no se pierde la edición.
