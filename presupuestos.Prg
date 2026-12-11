@@ -8,6 +8,7 @@
 procedure presupuestos(cFormaPago)
 
   Load Window presupuestos
+  Public nFirstSelectedRow:= 0
   presupuestos.datePicker_1.value := date() - 30
   menuContextual(cFormaPago)
   presupuestos.Center
@@ -144,7 +145,7 @@ function rellenoGridContado()
 						dtoc(oDocumentos:getrow(i):fieldget(2)), ;
 						cDescripcion, ;
 						oDocumentos:getrow(i):fieldget(4), ;
-						nSaldoAnterior })
+						nSaldoAnterior,i })
 		endIf
 	next
 	wait clear 
@@ -152,15 +153,33 @@ function rellenoGridContado()
 	for i= nLargoArray to 1 step -1
 		presupuestos.grid_1.additem(agrid[i])
 	next
-	
+	presupuestos.grid_1.value := {nFirstSelectedRow}
 	
 return
+
+PROCEDURE Grid_OnChange()
+    Local aSelected := presupuestos.grid_1.value
+    
+    // Si hay elementos seleccionados
+    If !Empty(aSelected) .And. ValType(aSelected) == "A"
+        // Si veníamos de cero selecciones o la cantidad cambió a 1, 
+        // asumimos o registramos el punto de partida. 
+        // O bien, puedes guardar el último valor añadido si el usuario hizo un click simple inicial.
+        
+        // Si quieres capturar estrictamente el momento en que se inicia una selección limpia:
+        If Len(aSelected) == 1
+            nFirstSelectedRow := aSelected[1]
+        EndIf
+    Else
+        nFirstSelectedRow := 0
+    EndIf
+RETURN
 
 procedure facturodocumento(xFactura,nFormaPago,cFormaPagoOrigen )
 	local aImporte := {}
 	local aFactura := {}
 	local cConCabezal := 1
-	
+	nFirstSelectedRow := xFactura[1]
 
 	for i = 1 to len(xFactura)
 		aadd(aFactura,presupuestos.grid_1.cell(xFactura[i],1))
