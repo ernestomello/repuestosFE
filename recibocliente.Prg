@@ -36,7 +36,7 @@ reciboCliente.text_1.value := 0
 reciboCliente.text_2.value := ''
 reciboCliente.grid_1.deleteAllItems
 reciboCliente.text_3.value := 0
-reciboCliente.text_4.value := 0
+reciboCliente.text_4.value := cPorcentajeNC
 reciboCliente.text_5.value := 0
 reciboCliente.text_6.value := 0
 reciboCliente.text_8.value := 0
@@ -315,7 +315,7 @@ if reciboCliente.text_4.value > cPorcentajeNC .and. reciboCliente.text_4.value !
 		//msgInfo(reciboCliente.grid_1.cell(i,2))
 		if ctod(reciboCliente.grid_1.cell(i,3)) >= ctod("01/11/2018") .and. reciboCliente.grid_1.cell(i,9) = 'SI'
 			msgInfo("El descuento es mayor al Autorizado")
-			reciboCliente.text_4.value := 0
+			reciboCliente.text_4.value := cPorcentajeNC
 			reciboCliente.text_4.setfocus 
 		endIf
 	next
