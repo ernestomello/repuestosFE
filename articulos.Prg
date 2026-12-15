@@ -149,6 +149,7 @@ procedure buscarArticulo()
 	local cCodigo := AllTrim(articulo.text_1.value)
 	local cIdActual := AllTrim(articulo.text_13.value)
 	local cIdEncontrado
+	local nResp
 
 	if articulo.nuevo.value == 'S'
 		return
@@ -179,23 +180,71 @@ procedure buscarArticulo()
 		articulo.nuevo.value := 'N'
 		cArticuloGlobal := ""
 	else
-		if msgYesNo("No existe un articulo con el codigo " + cCodigo + "." + Chr(13) + ;
-		            "Desea buscarlo en la lista?")
-			busquedaGeneral('a')
-			if len(alltrim(cArticuloGlobal)) != 0
-				rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
-				cArticuloGlobal := ""
-				articulo.nuevo.value := 'N'
-			endif
-		else
-			if !Empty(cIdActual)
-				MsgInfo("El codigo no existe. Guarde para renombrar este articulo, o presione Nuevo para crear uno distinto.")
+		if !Empty(cIdActual)
+			// Modo edicion: el codigo nuevo no existe, se interpreta como renombre.
+			if msgYesNo("No existe un articulo con el codigo " + cCodigo + "." + Chr(13) + ;
+			            "Desea buscarlo en la lista?")
+				busquedaGeneral('a')
+				if len(alltrim(cArticuloGlobal)) != 0
+					rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
+					cArticuloGlobal := ""
+					articulo.nuevo.value := 'N'
+				endif
 			else
-				MsgInfo("Presione Nuevo para darlo de alta.")
+				MsgInfo("El codigo no existe. Guarde para renombrar este articulo.")
 			endif
 			articulo.text_1.SetFocus()
+		else
+			// Modo consulta: codigo inexistente, dialogo de 3 botones.
+			nResp := dialogoArticuloNoExiste(cCodigo)
+
+			do case
+			case nResp == 1   // Nuevo
+				borraArticulo()
+				articulo.nuevo.value := 'S'
+				articulo.text_1.value := cCodigo
+				articulo.text_2.SetFocus()
+			case nResp == 2   // Buscar
+				busquedaGeneral('a')
+				if len(alltrim(cArticuloGlobal)) != 0
+					rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
+					cArticuloGlobal := ""
+					articulo.nuevo.value := 'N'
+				else
+					articulo.text_1.SetFocus()
+				endif
+			otherwise          // Cancelar / cerrar
+				articulo.text_1.SetFocus()
+			endcase
 		endif
 	endif
+return
+
+function dialogoArticuloNoExiste(cCodigo)
+	nRespuestaNoExiste := 0
+	Load Window artNoExiste
+	artNoExiste.Label_1.value := "El codigo " + cCodigo + " no esta dado de alta."
+	artNoExiste.Center()
+	artNoExiste.Activate()
+return nRespuestaNoExiste
+
+function artNoExisteInit()
+	artNoExiste.Button_1.SetFocus()
+return
+
+function artNoExisteNuevo()
+	nRespuestaNoExiste := 1
+	Release Window artNoExiste
+return
+
+function artNoExisteBuscar()
+	nRespuestaNoExiste := 2
+	Release Window artNoExiste
+return
+
+function artNoExisteCancelar()
+	nRespuestaNoExiste := 3
+	Release Window artNoExiste
 return
 
 procedure buscaMarca()
