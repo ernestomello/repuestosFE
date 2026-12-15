@@ -968,10 +968,10 @@ return oQuery:getRow(1):fieldGet(1)
 function iniTran()
 local oQuery
 
-oQuery:= oServer:Query( 'BEGIN' ) //comienzo la transacci�?n
+oQuery:= oServer:Query( 'BEGIN' )
 If oQuery:NetErr() 
-  MsGInfo("Error executing Query "+cQuery+": "+oQuery:Error() )
-  oQuery:=oServer:Query('ROLLBACK') //si no puede hacer el comienzo de la transaccion cancelo
+  MsgInfo("Error al iniciar la transaccion: " + oQuery:Error() )
+  oQuery:=oServer:Query('ROLLBACK')
   return .f.
 endif
 
@@ -980,10 +980,9 @@ return .t.
 function noTran()
 local oQuery
 
-oQuery:= oServer:Query( 'ROLLBACK' ) //comienzo la transacci�?n
+oQuery:= oServer:Query( 'ROLLBACK' )
 If oQuery:NetErr() 
-  MsGInfo("Error executing Query "+cQuery+": "+oQuery:Error() )
-  oQuery:=oServer:Query('ROLLBACK') //si no puede hacer el comienzo de la transaccion cancelo
+  MsgInfo("Error al revertir la transaccion: " + oQuery:Error() )
   return .f.
 endif
 
@@ -992,10 +991,10 @@ return .t.
 function finTran()
 local oQuery
 
-oQuery:= oServer:Query( 'COMMIT' ) //comienzo la transacci�?n
+oQuery:= oServer:Query( 'COMMIT' )
 If oQuery:NetErr() 
-  MsGInfo("Error executing Query "+cQuery+": "+oQuery:Error() )
-  oQuery:=oServer:Query('ROLLBACK') //si no puede hacer el comienzo de la transaccion cancelo
+  MsgInfo("Error al confirmar la transaccion: " + oQuery:Error() )
+  oQuery:=oServer:Query('ROLLBACK')
   return .f.
 endif
 

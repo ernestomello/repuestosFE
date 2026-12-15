@@ -7,11 +7,14 @@ rellenoComboLocacion()
 rellenoComboMoneda()
 if len(alltrim(cArticulo)) != 0
 	rellenoDatosArticulo(cArticulo,"codigo_barra")
+	articulo.nuevo.value := 'N'
+else
+	borraArticulo()
+	articulo.nuevo.value := 'N'
 endIf
 
 articulo.center
 articulo.activate
-
 
 procedure rellenoComboUnidad()
 local oUnidades := oUnidad()
@@ -37,10 +40,26 @@ next
 procedure rellenoDatosArticulo(cArticulo,cAtributo)
 
 	local oArticulos := oArticulo(cArticulo,cAtributo)
-	local oArticulosCompra := oArticuloCompra(cArticulo)
-	local cUnidad := nombreUnidad(oArticulos:getRow(1):fieldGet(11))
-	local cMoneda := signoMOneda(oArticulos:getRow(1):fieldGet(12))
-	local cLocacion := descripcionLocacion(oArticulos:getRow(1):fieldGet(14))
+	local cIdArticulo
+	local oArticulosCompra
+	local cUnidad
+	local cMoneda
+	local cLocacion
+
+	if oArticulos == NIL
+		MsgInfo("No se pudo cargar el articulo.")
+		return
+	endif
+	if oArticulos:LastRec() = 0
+		MsgInfo("No se encontro el articulo.")
+		return
+	endif
+
+	cIdArticulo := AllTrim(oArticulos:getRow(1):fieldGet(15))
+	oArticulosCompra := oArticuloCompra(cIdArticulo)
+	cUnidad := nombreUnidad(oArticulos:getRow(1):fieldGet(11))
+	cMoneda := signoMOneda(oArticulos:getRow(1):fieldGet(12))
+	cLocacion := descripcionLocacion(oArticulos:getRow(1):fieldGet(14))
 
 	borraArticulo()
 	articulo.nuevo.value := 'N'
@@ -60,8 +79,13 @@ procedure rellenoDatosArticulo(cArticulo,cAtributo)
 	articulo.text_7.value := oArticulos:getRow(1):fieldGet(9)
 	articulo.text_8.value := oArticulos:getRow(1):fieldGet(10)
 	articulo.text_10.value := oArticulos:getRow(1):fieldGet(13)
-	articulo.text_11.value := oArticulosCompra:getRow(1):fieldGet(2)
-	articulo.text_12.value := oArticulosCompra:getRow(1):fieldGet(3)
+	if oArticulosCompra != NIL .and. oArticulosCompra:lastrec() > 0
+		articulo.text_11.value := oArticulosCompra:getRow(1):fieldGet(2)
+		articulo.text_12.value := oArticulosCompra:getRow(1):fieldGet(3)
+	else
+		articulo.text_11.value := ctod("00/00/0000")
+		articulo.text_12.value := ""
+	endif
 	articulo.datepicker_1.value := oArticulos:getRow(1):fieldGet(7)
 
 	for i = 1 to articulo.combo_1.itemCount
@@ -93,6 +117,7 @@ iif (cMoneda = 3,articulo.text_8.fontcolor := {0,128,0},articulo.text_8.fontcolo
 function nuevoArticulo()
 	borraArticulo()
 	articulo.nuevo.value := 'S'
+	articulo.text_1.SetFocus()
 return
 
 procedure borraArticulo()
@@ -121,38 +146,57 @@ articulo.combo_3.value := 0
 
 
 procedure buscarArticulo()
-	local nArticulo := articulo.text_1.value
-	if articulo.nuevo.value = 'S'
-		return .f.
-	endIf	
-	
-	if existeCodigoBarras(nArticulo)
-	    rellenoDatosArticulo(nArticulo,"codigo_barra")
-	    cArticuloGlobal := ""
-		articulo.nuevo.value := 'N'
-	// elseif existeArticulo(nArticulo)
-	// 	rellenoDatosArticulo(nArticulo,"id_articulo")
-	// 	articulo.nuevo.value := 'N'
-	else 
-		if len(alltrim(nArticulo)) != 0 .and. msgYesNo("El articulo no Existe, Continua Ingresando? ")
-				if !msgYesNo("Deja el detalle del articulo anterior?")
-					borraArticulo()
-				endIf
-			articulo.nuevo.value := 'S'
-			articulo.text_1.value := nArticulo
-			articulo.text_13.value := ""
-			articulo.text_2.setfocus
-			return .t.
-		else
-			busquedaGeneral('a')
-			if len(cArticuloGlobal) != 0
-				rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")      
-				cArticuloGlobal := ""
-			endIf
+	local cCodigo := AllTrim(articulo.text_1.value)
+	local cIdActual := AllTrim(articulo.text_13.value)
+	local cIdEncontrado
+
+	if articulo.nuevo.value == 'S'
+		return
+	endIf
+
+	if Empty(cCodigo)
+		busquedaGeneral('a')
+		if len(alltrim(cArticuloGlobal)) != 0
+			rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
+			cArticuloGlobal := ""
 			articulo.nuevo.value := 'N'
-		endIf
-	endif	
-return .t.
+		endif
+		return
+	endif
+
+	if existeCodigoBarras(cCodigo)
+		cIdEncontrado := codigoArticulo(cCodigo)
+		if !Empty(cIdActual) .and. cIdEncontrado == cIdActual
+			// Mismo articulo: no recargar ni descartar cambios sin guardar.
+			return
+		endif
+		if !Empty(cIdActual) .and. !Empty(cIdEncontrado)
+			if !msgYesNo("Hay cambios sin guardar. Descartarlos y cargar el articulo " + cCodigo + "?")
+				return
+			endif
+		endif
+		rellenoDatosArticulo(cCodigo,"codigo_barra")
+		articulo.nuevo.value := 'N'
+		cArticuloGlobal := ""
+	else
+		if msgYesNo("No existe un articulo con el codigo " + cCodigo + "." + Chr(13) + ;
+		            "Desea buscarlo en la lista?")
+			busquedaGeneral('a')
+			if len(alltrim(cArticuloGlobal)) != 0
+				rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
+				cArticuloGlobal := ""
+				articulo.nuevo.value := 'N'
+			endif
+		else
+			if !Empty(cIdActual)
+				MsgInfo("El codigo no existe. Guarde para renombrar este articulo, o presione Nuevo para crear uno distinto.")
+			else
+				MsgInfo("Presione Nuevo para darlo de alta.")
+			endif
+			articulo.text_1.SetFocus()
+		endif
+	endif
+return
 
 procedure buscaMarca()
 
@@ -193,78 +237,128 @@ procedure guardarArticulo()
 local nUnidad := idUnidad(articulo.combo_1.displayValue)
 local nMoneda := idMoneda(articulo.combo_2.displayValue)
 local nlocacion := idLocacion(articulo.combo_3.displayValue)
+local cCodBarra := AllTrim(articulo.text_1.value)
+local cDescripcion := substr(articulo.text_2.value,1,50)
+local cIdArticulo := AllTrim(articulo.text_13.value)
+local aConflicto
+local cIdNuevo
+local nIntento
+local lOk
 
 if !controloArticulo()
 	return .f.
 endif
-//if existeArticulo(articulo.text_13.value) 
-if len(alltrim(articulo.text_13.value)) != 0 
-	if modificoArticulo(articulo.text_13.value,articulo.text_1.value,substr(articulo.text_2.value,1,50), ;
-		articulo.marca.value, articulo.modelo.value,articulo.spinner_1.value, ;
-		articulo.text_5.value, articulo.datepicker_1.value, ;
-		articulo.text_6.value, articulo.text_7.value,articulo.text_8.value,nUnidad,nMoneda,articulo.text_10.value,nlocacion)
-		// if existeArticuloCompra(articulo.text_13.value)
-			if modificoArticuloCompra(articulo.text_13.value,articulo.text_11.value, articulo.text_12.value)
-				msgInfo("Articulo Modificado")
-				borraArticulo()	
-				articulo.nuevo.value := 'N'
-			else
-				msgInfo("No se pudieron guardar los cambios.CONSULTE")
-			endif
-		// else
-		// 	if altaArticuloCompra(articulo.text_13.value,articulo.text_11.value, articulo.text_12.value)
-		// 		msgInfo("Articulo Modificado")
-		// 		borraArticulo()	
-		// 		articulo.nuevo.value := 'S'
-		// 	else
-		// 		msgInfo("No se pudieron guardar los cambios.CONSULTE")
-		// 	endif
-		// endif		
-	else
-		msgInfo("No se pudieron guardar los cambios.CONSULTE")
-	endIf
-else
-	//if len(alltrim(articulo.text_13.value)) = 0 
-	
-	if ingresoArticulo(articulo.text_1.value,substr(articulo.text_2.value,1,50), ;
-		articulo.marca.value, articulo.modelo.value,articulo.spinner_1.value, ;
-		articulo.text_5.value, articulo.datepicker_1.value, ;
-		articulo.text_6.value, articulo.text_7.value,articulo.text_8.value,nUnidad,nMoneda,articulo.text_10.value, nlocacion)
-		// if existeArticuloCompra(articulo.text_1.value)
-		// 	if modificoArticuloCompra(articulo.text_1.value,articulo.text_11.value, articulo.text_12.value)
-		// 		msgInfo("Articulo Modificado")
-		// 		borraArticulo()	
-		// 		articulo.nuevo.value := 'S'
-		// 	else
-		// 		msgInfo("No se pudieron guardar los cambios.CONSULTE")
-		// 	endif
-		// else
-			if altaArticuloCompra(articulo.text_1.value,articulo.text_11.value, articulo.text_12.value)
-				msgInfo("Articulo Dado de Alta")
-				borraArticulo()	
-				articulo.nuevo.value := 'N'
-			else
-				msgInfo("No se pudieron guardar los cambios.CONSULTE")
-			endif
-		// endif		
-	else
-		msgInfo("No se pudieron guardar los cambios.CONSULTE")
-	endIf
-	//else
-		//msginfo("Debe Ingresar un codigo")
-	//endIf
 
-endIf
+if articulo.nuevo.value == 'S'
+	// ----- ALTA -----
+	aConflicto := articuloConCodigoBarra(cCodBarra, "")
+	if aConflicto != NIL
+		muestroConflictoCodigoBarra(aConflicto)
+		return .f.
+	endif
+
+	if !iniTran()
+		MsgInfo("No se pudo iniciar la transaccion.")
+		return .f.
+	endif
+
+	cIdNuevo := ""
+	for nIntento := 1 to 5
+		cIdNuevo := proximoIdArticulo()
+		if Empty(cIdNuevo)
+			noTran()
+			return .f.
+		endif
+		if !existeArticulo(cIdNuevo)
+			exit
+		endif
+		cIdNuevo := ""
+	next
+	if Empty(cIdNuevo)
+		noTran()
+		MsgInfo("No se pudo generar un id unico. Reintente.")
+		return .f.
+	endif
+
+	lOk := ingresoArticulo(cIdNuevo,cCodBarra,cDescripcion, ;
+		articulo.marca.value, articulo.modelo.value, articulo.spinner_1.value, ;
+		articulo.text_5.value, articulo.datepicker_1.value, ;
+		articulo.text_6.value, articulo.text_7.value, articulo.text_8.value, ;
+		nUnidad, nMoneda, articulo.text_10.value, nlocacion)
+
+	if lOk
+		lOk := altaArticuloCompra(cIdNuevo, articulo.text_11.value, articulo.text_12.value)
+	endif
+
+	if lOk
+		if finTran()
+			MsgInfo("Articulo Dado de Alta: " + cIdNuevo)
+			borraArticulo()
+			articulo.nuevo.value := 'N'
+		else
+			MsgInfo("No se pudo confirmar la transaccion. CONSULTE")
+		endif
+	else
+		noTran()
+		MsgInfo("No se pudieron guardar los datos. CONSULTE")
+	endif
+
+else
+	// ----- EDICION -----
+	if Empty(cIdArticulo)
+		MsgInfo("Seleccione un articulo existente o presione Nuevo.")
+		return .f.
+	endif
+
+	aConflicto := articuloConCodigoBarra(cCodBarra, cIdArticulo)
+	if aConflicto != NIL
+		muestroConflictoCodigoBarra(aConflicto)
+		return .f.
+	endif
+
+	if !iniTran()
+		MsgInfo("No se pudo iniciar la transaccion.")
+		return .f.
+	endif
+
+	lOk := modificoArticulo(cIdArticulo,cCodBarra,cDescripcion, ;
+		articulo.marca.value, articulo.modelo.value, articulo.spinner_1.value, ;
+		articulo.text_5.value, articulo.datepicker_1.value, ;
+		articulo.text_6.value, articulo.text_7.value, articulo.text_8.value, ;
+		nUnidad, nMoneda, articulo.text_10.value, nlocacion)
+
+	if lOk
+		if existeArticuloCompra(cIdArticulo)
+			lOk := modificoArticuloCompra(cIdArticulo, articulo.text_11.value, articulo.text_12.value)
+		else
+			lOk := altaArticuloCompra(cIdArticulo, articulo.text_11.value, articulo.text_12.value)
+		endif
+	endif
+
+	if lOk
+		if finTran()
+			MsgInfo("Articulo Modificado")
+			borraArticulo()
+			articulo.nuevo.value := 'N'
+		else
+			MsgInfo("No se pudo confirmar la transaccion. CONSULTE")
+		endif
+	else
+		noTran()
+		MsgInfo("No se pudieron guardar los datos. CONSULTE")
+	endif
+endif
+return
 
 function controloArticulo()
 
-if len(articulo.text_1.value) = 0
+if Empty(AllTrim(articulo.text_1.value))
 	msginfo("El Codigo de Barras NO Puede estar Vacio")
 	articulo.text_1.setfocus
 	return .f.
 endif
 
-if len(articulo.text_2.value) = 0
+if Empty(AllTrim(articulo.text_2.value))
 	msginfo("La Descripcion NO Puede estar Vacia")
 	articulo.text_2.setfocus
 	return .f.
@@ -312,10 +406,10 @@ return .t.
 ******Implementaciones del modelo ***************
 *************************************************
 *************************************************
-function ingresoArticulo(cCodBarra,cDescripcion,nMarca,nModelo,nAnio,nProveedor,dFecha,niva,nCosto,nVenta,nUnidad,nMoneda,cDatosInternos,nLocacion)
+function ingresoArticulo(cIdArticulo,cCodBarra,cDescripcion,nMarca,nModelo,nAnio,nProveedor,dFecha,niva,nCosto,nVenta,nUnidad,nMoneda,cDatosInternos,nLocacion)
 local cQuery, oQuery
 
-cQuery := " insert into articulo values( '"+cCodBarra+"' , '"+cDescripcion+"',  "
+cQuery := " insert into articulo values( '"+escapaSql(cCodBarra)+"' , '"+escapaSql(cDescripcion)+"',  "
 cQuery += " "+str(nMarca)+", "
 cQuery += " "+str(nModelo)+", "
 cQuery += " "+str(nProveedor)+", "
@@ -326,25 +420,28 @@ cQuery += " "+str(nCosto)+", "
 cQuery += " "+str(nVenta)+", "
 cQuery += " "+str(nUnidad)+", "
 cQuery += " "+str(nMoneda)+", "
-cQuery += " '"+cDatosInternos+"',"
-cQuery += " "+str(nLocacion)+" ,'"+cCodBarra+"')"
+cQuery += " '"+escapaSql(cDatosInternos)+"',"
+cQuery += " "+str(nLocacion)+" ,'"+escapaSql(cIdArticulo)+"')"
+
 oQuery := oServer:Query(cQuery)
-If oQuery:NetErr()												
-	if (at('Duplicate',oQuery:Error()) != 0) .or.  (at('PRIMARY',oQuery:Error()) != 0)
-		MsgInfo("Articulo ya Existe con ese CODIGO DE BARRAS")
-	else						
-  		MsgInfo("SQL SELECT error "+cQuery+": " + oQuery:Error())
+If oQuery:NetErr()
+	if at('PRIMARY',oQuery:Error()) != 0
+		MsgInfo("El id generado ya existe. Reintente.")
+	elseif at('codigo_barra_UNIQUE',oQuery:Error()) != 0 .or. at('Duplicate entry',oQuery:Error()) != 0
+		MsgInfo("El codigo de barras ya existe.")
+	else
+		MsgInfo("SQL INSERT error "+cQuery+": " + oQuery:Error())
 	endIf
 	return .f.
 else
-  return .t.
+	return .t.
 endIf
 
 function modificoArticulo(cIdArticulo,cCodBarra,cDescripcion,nMarca,nModelo,nAnio,nProveedor,dFecha,niva,nCosto,nVenta,nUnidad,nMoneda,cDatosInternos,nLocacion)
 local cQuery, oQuery
 
 cQuery := " update articulo set "
-cQuery += " descripcion = '"+cDescripcion+"',  "
+cQuery += " descripcion = '"+escapaSql(cDescripcion)+"',  "
 cQuery += " id_marca = "+str(nMarca)+", "
 cQuery += " id_modelo = "+str(nModelo)+", "
 cQuery += " anio = "+str(nAnio)+", "
@@ -355,28 +452,28 @@ cQuery += " precio_costo = "+str(nCosto)+", "
 cQuery += " precio_venta = "+str(nVenta)+", "
 cQuery += " unidad = "+str(nUnidad)+", "
 cQuery += " moneda = "+str(nMoneda)+", "
-cQuery += " dato_interno = '"+cDatosInternos+"', "
+cQuery += " dato_interno = '"+escapaSql(cDatosInternos)+"', "
 cQuery += " id_locacion = "+str(nLocacion)+", "
-cQuery += " codigo_barra = '"+cCodBarra+"' "
-cQuery += " where id_articulo = '"+cIdArticulo+"' "
+cQuery += " codigo_barra = '"+escapaSql(cCodBarra)+"' "
+cQuery += " where id_articulo = '"+escapaSql(cIdArticulo)+"' "
 
 oQuery := oServer:Query(cQuery)
-If oQuery:NetErr()				
-	if at('PRIMARY',oQuery:Error()) != 0
-		MsgInfo("Articulo ya Existe con ese CODIGO DE BARRAS")
-	else						
-  		MsgInfo("SQL SELECT error "+cQuery+": " + oQuery:Error())
+If oQuery:NetErr()
+	if at('codigo_barra_UNIQUE',oQuery:Error()) != 0 .or. at('Duplicate entry',oQuery:Error()) != 0
+		MsgInfo("El codigo de barras ya pertenece a otro articulo.")
+	else
+		MsgInfo("SQL UPDATE error "+cQuery+": " + oQuery:Error())
 	endIf
 	return .f.
 else
-  return .t.
+	return .t.
 endIf
 
 function oArticulo(nArticulo, cAtributo)
 local cQuery
 local oQuery
 
-cQuery := "select * from articulo where "+cAtributo+" = '"+nArticulo+"' "
+cQuery := "select * from articulo where "+cAtributo+" = '"+escapaSql(AllTrim(nArticulo))+"' "
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -390,33 +487,43 @@ function codigoBarraArticulo(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select codigo_barra from articulo where  codigo_barra = '"+nArticulo+"' "
+cQuery := "select codigo_barra from articulo where codigo_barra = '" + ;
+          escapaSql(AllTrim(nArticulo)) + "' "
 
 oQuery := oServer:Query(cQuery)
-If oQuery:NetErr()												
+If oQuery:NetErr()
   MsgInfo("SQL SELECT error "+cQuery+": " + oQuery:Error())
+  return ""
 else
-  return oQuery:GetRow(1):fieldGet(1)
+  if oQuery:LastRec() = 0
+     return ""
+  endif
+  return AllTrim(oQuery:GetRow(1):FieldGet(1))
 endIf
 
 function codigoArticulo(nArticulo)
 	local cQuery
 	local oQuery
-	
-	cQuery := "select id_articulo from articulo where  codigo_barra = '"+nArticulo+"' "
-	
+
+	cQuery := "select id_articulo from articulo where codigo_barra = '" + ;
+	          escapaSql(AllTrim(nArticulo)) + "'"
+
 	oQuery := oServer:Query(cQuery)
-	If oQuery:NetErr()												
-	  MsgInfo("SQL SELECT error "+cQuery+": " + oQuery:Error())
+	If oQuery:NetErr()
+		MsgInfo("SQL SELECT error "+cQuery+": " + oQuery:Error())
+		return ""
 	else
-	  return oQuery:GetRow(1):fieldGet(1)
+		if oQuery:LastRec() = 0
+			return ""
+		endif
+		return AllTrim(oQuery:GetRow(1):FieldGet(1))
 	endIf
 
 function descripcionArticulo(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select descripcion from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select descripcion from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -431,7 +538,7 @@ local oQuery
 
 cQuery := " select l.descripcion "
 cQuery += " from articulo a, locacion l "
-cQuery += " where  a.id_locacion = l.id_locacion and a.codigo_barra = '"+nArticulo+"'"
+cQuery += " where  a.id_locacion = l.id_locacion and a.codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -445,7 +552,7 @@ function precioVenta(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select precio_venta from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select precio_venta from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -458,7 +565,7 @@ function precioCosto(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select precio_costo from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select precio_costo from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -471,7 +578,7 @@ function fechaPrecio(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select fecha_precio from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select fecha_precio from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -484,7 +591,7 @@ function id_marca(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select id_marca from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select id_marca from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -497,7 +604,7 @@ function monedaArticulo(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select moneda from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select moneda from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -510,7 +617,7 @@ function id_modelo(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select id_modelo from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select id_modelo from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -523,7 +630,7 @@ function anio(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select anio from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select anio from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -535,7 +642,7 @@ function id_proveedor(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select id_proveedor from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select id_proveedor from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -548,7 +655,7 @@ function iva(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select iva from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select iva from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -561,7 +668,7 @@ function unidad(nArticulo)
 local cQuery
 local oQuery
 
-cQuery := "select unidad from articulo where  codigo_barra = '"+nArticulo+"'"
+cQuery := "select unidad from articulo where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"'"
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -574,11 +681,13 @@ function existeCodigoBarras(nArticulo)
 	local cQuery
 	local oQuery
 
-	cQuery := "select * from articulo where  codigo_barra = '"+nArticulo+"' "
+	cQuery := "select * from articulo where codigo_barra = '" + ;
+	          escapaSql(AllTrim(nArticulo)) + "' "
 
 	oQuery := oServer:Query(cQuery)
-	If oQuery:NetErr()												
-	MsgInfo("SQL SELECT error: " + oQuery:Error())
+	If oQuery:NetErr()
+		MsgInfo("SQL SELECT error: " + oQuery:Error())
+		return .f.
 	endIf
 
 	if oQuery:LastRec() > 0
@@ -589,25 +698,26 @@ return .f.
 function existeArticulo(nArticulo)
 	local cQuery
 	local oQuery
-	
-	cQuery := "select * from articulo where  id_articulo = '"+nArticulo+"' "
-	
+
+	cQuery := "select * from articulo where id_articulo = '" + ;
+	          escapaSql(AllTrim(nArticulo)) + "' "
+
 	oQuery := oServer:Query(cQuery)
-	If oQuery:NetErr()												
-	  MsgInfo("SQL SELECT error: " + oQuery:Error())
+	If oQuery:NetErr()
+		MsgInfo("SQL SELECT error: " + oQuery:Error())
+		return .f.
 	endIf
-	
+
 	if oQuery:LastRec() > 0
 		return .t.
 	endIf
 return .f.
-	
 
 function modificoPrecioVenta(nArticulo,nImporte)  
 local cQuery
 local oQuery
 
-cQuery := "update articulo set precio_venta= "+str(nImporte)+", fecha_precio = current_date where  codigo_barra = '"+nArticulo+"' "
+cQuery := "update articulo set precio_venta= "+str(nImporte)+", fecha_precio = current_date where  codigo_barra = '"+escapaSql(AllTrim(nArticulo))+"' "
 
 oQuery := oServer:Query(cQuery)
 If oQuery:NetErr()												
@@ -619,4 +729,67 @@ if oQuery:LastRec() > 0
   else
     return .f.
   endif
+
+function escapaSql(cCadena)
+	cCadena := StrTran(cCadena, "'", "''")
+	cCadena := StrTran(cCadena, Chr(92), Chr(92) + Chr(92))
+return cCadena
+
+function proximoIdArticulo()
+	local oQuery, cQuery, nValor
+
+	oQuery := oServer:Query("select valor from secuencia where nombre = 'articulo'")
+	if oQuery:NetErr() .or. oQuery:LastRec() = 0
+		MsgInfo("Falta la fila 'articulo' en la tabla secuencia. Ejecute la migracion.")
+		return ""
+	endif
+
+	cQuery := "update secuencia set valor = last_insert_id(valor + 1) " + ;
+	          "where nombre = 'articulo'"
+	oQuery := oServer:Query(cQuery)
+	if oQuery:NetErr()
+		MsgInfo("No se pudo generar el id de articulo: " + oQuery:Error())
+		return ""
+	endif
+
+	oQuery := oServer:Query("select last_insert_id()")
+	if oQuery:NetErr() .or. oQuery:LastRec() = 0
+		MsgInfo("No se pudo leer el id de articulo generado")
+		return ""
+	endif
+
+	nValor := Val(AllTrim(hb_ValToStr(oQuery:GetRow(1):FieldGet(1))))
+return "A" + PadL(AllTrim(Str(nValor)), 9, "0")
+
+function articuloConCodigoBarra(cCodBarra, cIdExcluir)
+	local cQuery, oQuery
+
+	cQuery := "select id_articulo, descripcion from articulo " + ;
+	          "where codigo_barra = '" + escapaSql(cCodBarra) + "'"
+	if !Empty(cIdExcluir)
+		cQuery += " and id_articulo <> '" + escapaSql(cIdExcluir) + "'"
+	endif
+	cQuery += " limit 1"
+
+	oQuery := oServer:Query(cQuery)
+	if oQuery:NetErr()
+		MsgInfo("SQL SELECT error: " + oQuery:Error())
+		return { "!ERROR", "No se pudo validar el codigo de barras" }
+	endif
+	if oQuery:LastRec() = 0
+		return NIL
+	endif
+
+return { AllTrim(oQuery:GetRow(1):FieldGet(1)), ;
+         AllTrim(oQuery:GetRow(1):FieldGet(2)) }
+
+procedure muestroConflictoCodigoBarra(aConflicto)
+	if aConflicto[1] == "!ERROR"
+		MsgInfo(aConflicto[2])
+	else
+		MsgInfo("El codigo de barras " + AllTrim(articulo.text_1.value) + ;
+		        " ya pertenece al articulo " + aConflicto[1] + " - " + aConflicto[2])
+	endif
+	articulo.text_1.SetFocus()
+return
 

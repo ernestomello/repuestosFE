@@ -948,6 +948,15 @@ endif
 
 function documentosPorArticulo(cArticulo,dFechaDesde,dFechaHasta)
 local cQuery, oQuery
+local cIdArticulo := codigoArticulo(AllTrim(cArticulo))
+
+if Empty(cIdArticulo)
+	if existeArticulo(AllTrim(cArticulo))
+		cIdArticulo := AllTrim(cArticulo)
+	else
+		return NIL
+	endif
+endif
 
 cQuery := " select c.fecha,c.id_factura,d.descripcion, c.id_cliente, c.id_usuario,c.importe "
 // cQuery += " from factura_cliente_cab c, documento d, factura_cliente_det e "
@@ -956,7 +965,7 @@ cQuery += " where d.id_cfe = c.tipoCFE "
 cQuery += " and e.id_factura = c.id_factura"
 // cQuery += " and fecha between '"+dtos(dFechaDesde)+"' and '"+dtos(dFechaHasta)+"' "
 cQuery += " and c.tipoCFE not in (81,82,91,92,98,99) "
-cQuery += " and e.codigo_barra = '"+cArticulo+"'"
+cQuery += " and e.codigo_barra = '"+escapaSql(cIdArticulo)+"'"
 cQuery += " and c.id_factura not in (select id_factura_ref from cfe_referencias_det) "
 // cQuery += " and anulado = 'N'  "
 // cQuery += " union all "
