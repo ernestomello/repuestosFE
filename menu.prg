@@ -15,6 +15,7 @@ Function main()
 	Public  nDtoContado:= 	PARAMETROini("DTOCTADO","N")
 	Public  nSocioGlobal := 0
 	Public  cArticuloGlobal := ""
+	Public  nRespuestaNoExiste := 0
 	//para FE
 	Public  esFacturaElectronica := PARAMETROini("FACTURAE","L")
 	Public  nTopeUI := PARAMETROini("FEUITOPE","N") * PARAMETROini("FEVALORUI","N")
