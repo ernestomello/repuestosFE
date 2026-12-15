@@ -149,6 +149,7 @@ procedure buscarArticulo()
 	local cCodigo := AllTrim(articulo.text_1.value)
 	local cIdActual := AllTrim(articulo.text_13.value)
 	local cIdEncontrado
+	local nResp
 
 	if articulo.nuevo.value == 'S'
 		return
@@ -179,21 +180,47 @@ procedure buscarArticulo()
 		articulo.nuevo.value := 'N'
 		cArticuloGlobal := ""
 	else
-		if msgYesNo("No existe un articulo con el codigo " + cCodigo + "." + Chr(13) + ;
-		            "Desea buscarlo en la lista?")
-			busquedaGeneral('a')
-			if len(alltrim(cArticuloGlobal)) != 0
-				rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
-				cArticuloGlobal := ""
-				articulo.nuevo.value := 'N'
-			endif
-		else
-			if !Empty(cIdActual)
-				MsgInfo("El codigo no existe. Guarde para renombrar este articulo, o presione Nuevo para crear uno distinto.")
+		if !Empty(cIdActual)
+			// Modo edicion: el codigo nuevo no existe, se interpreta como renombre.
+			if msgYesNo("No existe un articulo con el codigo " + cCodigo + "." + Chr(13) + ;
+			            "Desea buscarlo en la lista?")
+				busquedaGeneral('a')
+				if len(alltrim(cArticuloGlobal)) != 0
+					rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
+					cArticuloGlobal := ""
+					articulo.nuevo.value := 'N'
+				endif
 			else
-				MsgInfo("Presione Nuevo para darlo de alta.")
+				MsgInfo("El codigo no existe. Guarde para renombrar este articulo.")
 			endif
 			articulo.text_1.SetFocus()
+		else
+			// Modo consulta: codigo inexistente, dialogo de 3 botones.
+			nResp := MsgYesNoCancel( ;
+				"El codigo " + cCodigo + " no esta dado de alta." + Chr(13) + Chr(10) + ;
+				"Si = Nuevo (dar de alta)" + Chr(13) + Chr(10) + ;
+				"No = Buscar en la lista" + Chr(13) + Chr(10) + ;
+				"Cancelar = volver", ;
+				"Articulo no encontrado" )
+
+			do case
+			case nResp == 1 .or. nResp == 6   // Si / Yes
+				borraArticulo()
+				articulo.nuevo.value := 'S'
+				articulo.text_1.value := cCodigo
+				articulo.text_2.SetFocus()
+			case nResp == 0 .or. nResp == 7   // No
+				busquedaGeneral('a')
+				if len(alltrim(cArticuloGlobal)) != 0
+					rellenoDatosArticulo(cArticuloGlobal,"codigo_barra")
+					cArticuloGlobal := ""
+					articulo.nuevo.value := 'N'
+				else
+					articulo.text_1.SetFocus()
+				endif
+			otherwise                         // -1 / 2 = Cancelar
+				articulo.text_1.SetFocus()
+			endcase
 		endif
 	endif
 return
